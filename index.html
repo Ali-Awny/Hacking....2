@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Boot</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: monospace;
+}
+
+body {
+  background: black;
+  color: #00ff00;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#loading {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+}
+
+#terminal {
+  display: none;
+  padding: 20px;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+/* Cursor */
+.cursor {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Glitch */
+.glitch {
+  animation: glitch 0.15s infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-2px, -2px); }
+  100% { transform: translate(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Loading... 0%</div>
+<div id="terminal"></div>
+
+<audio id="bootSound" src="boot.mp3"></audio>
+<audio id="typeSound" src="type.mp3"></audio>
+
+<script>
+const loading = document.getElementById("loading");
+const terminal = document.getElementById("terminal");
+const bootSound = document.getElementById("bootSound");
+const typeSound = document.getElementById("typeSound");
+
+let progress = 0;
+
+// Faster loading (2.5s)
+const load = setInterval(() => {
+  progress++;
+  loading.textContent = `Loading... ${progress}%`;
+
+  if (progress >= 100) {
+    clearInterval(load);
+    bootSound.play().catch(()=>{});
+    setTimeout(startTerminal, 300);
+  }
+}, 25);
+
+function startTerminal() {
+  loading.style.display = "none";
+  terminal.style.display = "block";
+
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!<>/\\|";
+  let lines = 0;
+
+  const interval = setInterval(() => {
+    typeSound.currentTime = 0;
+    typeSound.play().catch(()=>{});
+
+    let line = "";
+    for (let i = 0; i < 120; i++) {
+      line += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    terminal.innerHTML += line + "\n";
+    terminal.scrollTop = terminal.scrollHeight;
+    lines++;
+
+    if (lines % 4 === 0) {
+      terminal.classList.add("glitch");
+      setTimeout(() => terminal.classList.remove("glitch"), 120);
+    }
+
+    if (lines >= 35) {
+      clearInterval(interval);
+      showHackerMessage();
+    }
+  }, 60);
+}
+
+function showHackerMessage() {
+  setTimeout(() => {
+    terminal.innerHTML += `
+
+    ██╗  ██╗ █████╗  ██████╗██╗  ██╗███████╗██████╗ 
+   ██║  ██║██╔══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗
+   ███████║███████║██║     █████╔╝ █████╗  ██║  ██║
+   ██╔══██║██╔══██║██║     ██╔═██╗ ██╔══╝  ██║  ██║
+   ██║  ██║██║  ██║╚██████╗██║  ██╗███████╗██████╔╝
+   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═════╝
+
+> THANKS FOR VISITING OUR SITE <span class="cursor">|</span>
+
+`;
+  }, 600);
+
+  setTimeout(() => {
+    window.location.href = "next.html";
+  }, 3500);
+}
+</script>
+
+</body>
+</html>
